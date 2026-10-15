@@ -1,0 +1,2 @@
+# pip install --user -r requirements.txt
+websockets>=13

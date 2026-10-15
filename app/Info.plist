@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key>
+    <string>com.musejailbreak.app</string>
+    <key>CFBundleName</key>
+    <string>Muse Jailbreak</string>
+    <key>CFBundleDisplayName</key>
+    <string>Muse Jailbreak</string>
+    <key>CFBundleVersion</key>
+    <string>0.1.0</string>
+    <key>CFBundleShortVersionString</key>
+    <string>0.1.0</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleExecutable</key>
+    <string>MuseJailbreak</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
+    <!-- Sin icono en el Dock: solo vive en la menu bar -->
+    <key>LSUIElement</key>
+    <true/>
+    <key>LSMinimumSystemVersion</key>
+    <string>13.0</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <!-- macOS Sequoia muestra el prompt de "red local" al conectar a Chrome
+         en localhost (127.0.0.1). Es solo comunicación dentro del propio Mac;
+         esta descripción se la explica al usuario en el prompt. -->
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>Muse Jailbreak se conecta a Google Chrome en tu propio Mac para pilotarlo. La conexión no sale de tu ordenador.</string>
+</dict>
+</plist>

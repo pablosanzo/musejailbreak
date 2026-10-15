@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Muse Jailbreak — Let Muse use any website</title>
+<meta name="description" content="Let Muse use your Chrome, with your session, on any website. Open source.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="Muse Jailbreak — Let Muse use any website">
+<meta property="og:description" content="Let Muse use your Chrome, with your session, on any website. Open source.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://musejailbreak.com/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://musejailbreak.com/assets/og-image.jpg">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+    background: #FAF8F4;
+    color: #1d1d1f;
+    text-align: center;
+  }
+
+  /* HERO: logo + video always above the fold */
+  .hero {
+    min-height: 100vh; /* fallback */
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 20px;
+    gap: 32px;
+  }
+  .hero .logo {
+    height: 18vh; /* fallback */
+    height: 18svh; /* svh = tamaño al abrir la página: NO cambia al hacer
+       scroll en móvil (dvh sí, y el logo parecía hacer zoom) */
+    min-height: 90px;
+    max-height: 180px;
+    max-width: 94vw;
+    object-fit: contain;
+    width: auto;
+  }
+  .video-wrap {
+    width: min(720px, 92vw);
+    max-height: 58svh;
+    aspect-ratio: 16 / 9;
+    position: relative;
+    border-radius: 14px; overflow: hidden;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.18);
+    cursor: pointer; background: #000;
+    flex-shrink: 1;
+  }
+  .video-wrap video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .play-overlay {
+    position: absolute; inset: 0; display: flex;
+    align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.15); transition: opacity 0.2s;
+  }
+  .video-wrap.playing .play-overlay { opacity: 0; pointer-events: none; }
+  .play-btn {
+    width: 84px; height: 84px; border-radius: 50%;
+    background: rgba(255,255,255,0.92);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  .play-btn svg { width: 32px; height: 32px; fill: #1d1d1f; margin-left: 4px; }
+  .credit { font-size: 12px; color: #8a8a8e; }
+  .credit a { color: #8a8a8e; }
+
+  .content { padding: 40px 20px 32px; }
+
+  .tagline { margin: 0 auto; max-width: 900px; }
+  .tagline h1 {
+    font-size: clamp(22px, 3.8vw, 38px); font-weight: 800;
+    letter-spacing: -0.02em; line-height: 1.35;
+    white-space: nowrap;
+  }
+  .tagline h1 span { display: block; }
+  .tagline h1 .line2 { font-size: clamp(12px, 2.4vw, 24px); white-space: nowrap; display: block; }
+  /* Subrayado punteado con border-bottom: text-decoration dotted no se
+     renderiza (o sale casi invisible) en Safari iOS; el borde se ve en
+     todos los navegadores igual. OJO: display inline obligatorio — la
+     regla amplia `.tagline h1 span` lo haría block y el borde ocuparía
+     todo el ancho en vez de solo el texto. */
+  .tagline h1 .dotted { display: inline; border-bottom: 2px dotted currentColor; padding-bottom: 2px; white-space: nowrap; }
+  .tagline .muse-inline {
+    height: 1em;
+    vertical-align: -0.14em;
+    margin: 0 0.08em;
+  }
+  /* La línea 1 lleva dos logos inline (Muse y Chrome) y es más larga:
+     fuente propia, algo menor, para que quepa siempre en una línea. */
+  .tagline h1 .line1 { font-size: clamp(16px, 3.3vw, 34px); }
+  /* En desktop el titular va más grande (zoom pedido por Pablo): las dos
+     líneas siguen cabiendo en una línea dentro del max-width de 900px. */
+  @media (min-width: 641px) {
+    .tagline h1 .line1 { font-size: clamp(34px, 4.6vw, 46px); }
+    .tagline h1 .line2 { font-size: clamp(24px, 3.2vw, 31px); }
+  }
+  /* Segmentos del titular: en desktop van en línea; en móvil cada uno es
+     su propia línea (layout pedido por Pablo) y las comas desaparecen. */
+  .tagline h1 .seg { display: inline; }
+  .tagline h1 .comma { display: inline; }
+  @media (max-width: 640px) {
+    .tagline h1 .line1 { font-size: clamp(24px, 7.8vw, 34px); }
+    .tagline h1 .line2 { font-size: clamp(15px, 4.6vw, 20px); margin-top: 12px; }
+    .tagline h1 .seg { display: block; }
+    .tagline h1 .comma { display: none; }
+  }
+  .tagline h1 .chrome-inline {
+    height: 1.04em;
+    vertical-align: -0.18em;
+    margin: 0 0.05em;
+  }
+
+  .buttons { margin: 32px auto 0; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-block; padding: 14px 32px; border-radius: 10px;
+    font-size: 16px; font-weight: 600; text-decoration: none;
+    transition: transform 0.1s;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-primary { background: #007aff; color: #fff; }
+  .btn-secondary { background: #e8e4dc; color: #1d1d1f; }
+
+  .how { margin: 72px auto 0; max-width: 560px; }
+  .how h2 { font-size: 24px; font-weight: 700; margin-bottom: 24px; }
+  .slide-box {
+    background: #fff; border-radius: 14px; padding: 28px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+  }
+  /* Escenario de altura FIJA para las slides: su aspect-ratio es el de la
+     imagen más alta (Gatekeeper, 744×688), así la caja How It Works mide
+     siempre lo mismo y no salta al cambiar de slide. Cada imagen se
+     contiene centrada dentro del escenario. */
+  .slide-stage {
+    aspect-ratio: 744 / 688;
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; margin: 0 auto 16px;
+  }
+  .slide-img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; }
+  /* En desktop el escenario va al 75%: al reducir las capturas desde su
+     tamaño natural (~800px) se perciben más nítidas. En móvil va a ancho
+     completo para que el texto de las capturas sea legible. */
+  @media (min-width: 641px) {
+    .slide-stage { width: 75%; }
+  }
+  .slide-cap { font-size: 16px; color: #3a3a3c; min-height: 80px; }
+  /* El min-height del pie es el de la slide con el texto más largo (la 2,
+     de Gatekeeper) medido en cada ancho: así la caja mide SIEMPRE lo mismo
+     en las 8 slides y la página no salta al navegar. */
+  @media (max-width: 640px) { .slide-cap { min-height: 136px; } }
+  @media (max-width: 380px) { .slide-cap { min-height: 154px; } }
+  @media (max-width: 340px) { .slide-cap { min-height: 172px; } }
+  .slide-cap strong { display: block; font-size: 17px; margin-bottom: 4px; color: #1d1d1f; }
+  /* Carrusel: la pista sigue el dedo/ratón mientras arrastras (pointer
+     events) y encaja en la slide más cercana al soltar. touch-action:
+     pan-y deja libre el scroll vertical de la página. */
+  .slide-viewport { overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+  .slide-viewport.dragging { cursor: grabbing; }
+  .slide-track { display: flex; transition: transform 0.35s ease; }
+  .slide-track.noanim { transition: none; }
+  .slide-panel { flex: 0 0 100%; min-width: 0; }
+  .slide-panel img { -webkit-user-drag: none; }
+  .dots { display: flex; gap: 4px; justify-content: center; margin-top: 18px; }
+  .dot {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: transparent; border: none; cursor: pointer; padding: 0;
+    position: relative;
+  }
+  .dot::after {
+    content: ""; position: absolute; left: 50%; top: 50%;
+    width: 10px; height: 10px; border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: #d1d1d6;
+  }
+  .dot.active::after { background: #007aff; }
+  .nav { display: flex; justify-content: space-between; margin-top: 12px; }
+  .nav button {
+    background: none; border: none; color: #007aff;
+    font-size: 15px; cursor: pointer; padding: 12px 16px;
+  }
+
+  @media (max-width: 480px) {
+    .content { padding: 32px 16px 28px; }
+    .slide-box { padding: 20px; }
+  }
+
+  /* En móvil el hero NO se fuerza a pantalla completa: la columna
+     logo+vídeo+crédito es mucho más baja que la pantalla y dejaba un
+     vacío arriba y otro entre el vídeo y el slogan (que además empujaba
+     la descarga bajo el pliegue). Altura natural y el slogan sube. */
+  @media (max-width: 640px) {
+    .hero { min-height: 0; padding: 44px 20px 4px; }
+  }
+
+  footer {
+    margin: 72px auto 0; max-width: 900px; padding-top: 24px;
+    border-top: 1px solid #e0dcd4;
+    font-size: 13px; color: #8a8a8e; line-height: 1.6;
+    text-align: center;
+  }
+  footer .disclaimer { display: inline-block; }
+  @media (max-width: 900px) { footer .disclaimer { white-space: normal; } }
+</style>
+</head>
+<body>
+
+<!-- HERO: always above the fold -->
+<section class="hero">
+  <img class="logo" src="assets/logo.png" alt="Jailbreak">
+  <div class="video-wrap" id="videoWrap">
+    <video id="video" src="assets/video.mp4" poster="assets/video-poster.jpg" preload="metadata" playsinline></video>
+    <div class="play-overlay" id="playOverlay">
+      <div class="play-btn">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </div>
+    </div>
+  </div>
+  <p class="credit">Video by <a href="https://x.com/dtrinh/status/2108350058240639392" target="_blank" rel="noopener">@dtrinh</a></p>
+  <!-- Fallback si @dtrinh borra el post original: cambiar el href de arriba por el archivo permanente https://perma.cc/WZ5N-7T3W -->
+</section>
+
+<div class="content">
+  <div class="tagline">
+    <h1>
+      <span class="line1"><span class="seg">LET <img class="muse-inline" src="assets/muse-logo.png" alt="Muse"></span> <span class="seg">USE YOUR <img class="chrome-inline" src="assets/chrome-logo.svg" alt="Chrome"> CHROME</span></span>
+      <span class="line2"><span class="seg">YOUR BROWSER</span><span class="comma">, </span><span class="seg">YOUR SESSION</span><span class="comma">, </span><span class="seg"><span class="dotted">ANY WEBSITE</span></span></span>
+    </h1>
+  </div>
+
+  <div class="buttons">
+    <a class="btn btn-primary" href="https://github.com/pablosanzo/musejailbreak/releases/latest/download/Muse_Jailbreak.dmg" target="_blank" rel="noopener">Download for Mac</a>
+    <a class="btn btn-secondary" href="https://github.com/pablosanzo/musejailbreak" target="_blank" rel="noopener">Open source</a>
+  </div>
+
+  <div class="how">
+    <h2>How it works</h2>
+    <div class="slide-box">
+      <div class="slide-viewport" id="slideViewport">
+        <div class="slide-track" id="slideTrack"></div>
+      </div>
+      <div class="dots" id="dots"></div>
+      <div class="nav">
+        <button id="prevBtn">← Back</button>
+        <button id="nextBtn">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p class="disclaimer">Muse Jailbreak is an independent open source project. It is not affiliated with, endorsed by, or connected to Meta, Muse, Google, or Chrome in any way. Muse is a product of Meta; Chrome is a trademark of Google.</p>
+    <p style="margin-top: 12px;">Muse Jailbreak is a general-purpose tool: it works through your own Chrome, with your own accounts and sessions, on your own computer. You are responsible for how you use it, including complying with the terms of the websites and services you access.</p>
+    <p style="margin-top: 12px;">We welcome security reviews — <a href="https://github.com/pablosanzo/musejailbreak" target="_blank" rel="noopener" style="color:#8a8a8e">open an issue on GitHub</a>.</p>
+    <p style="margin-top: 12px;">Muse Jailbreak has no social media accounts and no crypto token. Anyone claiming otherwise is impersonating this project.</p>
+  </footer>
+</div>
+
+<script>
+const slides = [
+  { img: "assets/slide-1-install.png", title: "1. Install the app", text: "Download the DMG, drag Muse Jailbreak to Applications. Done." },
+  { img: "assets/slide-2-gatekeeper.png", title: "2. macOS will warn you — that's normal", text: "The app is open source and not notarised by Apple, so this dialog appears. Click Done (not Move to Bin), then open System Settings → Privacy & Security and click Open Anyway. You only do this once." },
+  { img: "assets/slide-3-off.png", title: "3. Flip the switch", text: "Click the menu bar icon and turn the bridge on." },
+  { img: "assets/slide-4-tunnel.png", title: "4. A secure tunnel opens", text: "The app creates an encrypted tunnel. No accounts, no setup." },
+  { img: "assets/slide-5-chrome.png", title: "5. Muse gets its own Chrome", text: "A dedicated Chrome opens in the background — separate from yours." },
+  { img: "assets/slide-6-waiting.png", title: "6. Share the link", text: "Copy the tunnel URL and token from the menu bar." },
+  { img: "assets/slide-7-copy.png", title: "7. Paste it in your chat", text: "Send it to Muse. One click copies everything." },
+  { img: "assets/slide-8-connected.png", title: "8. Muse is driving", text: "Green dot: Muse sees your Chrome and clicks like you would." },
+];
+let cur = 0;
+const viewport = document.getElementById("slideViewport");
+const track = document.getElementById("slideTrack");
+const dots = document.getElementById("dots");
+
+// Un panel por slide (imagen en su escenario fijo + pie), todos en una
+// pista horizontal que se desplaza con transform.
+slides.forEach((s) => {
+  const panel = document.createElement("div");
+  panel.className = "slide-panel";
+  panel.innerHTML = '<div class="slide-stage"><img class="slide-img" src="' + s.img + '" alt="" draggable="false"></div>' +
+                    '<div class="slide-cap"><strong>' + s.title + "</strong>" + s.text + "</div>";
+  track.appendChild(panel);
+});
+
+slides.forEach((_, i) => {
+  const d = document.createElement("button");
+  d.className = "dot" + (i === 0 ? " active" : "");
+  d.setAttribute("aria-label", "Slide " + (i+1));
+  d.onclick = () => show(i);
+  dots.appendChild(d);
+});
+
+function show(i) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  track.style.transform = "translateX(" + (-cur * viewport.clientWidth) + "px)";
+  [...dots.children].forEach((d, j) => d.classList.toggle("active", j === cur));
+  document.getElementById("prevBtn").style.visibility = cur === 0 ? "hidden" : "visible";
+  document.getElementById("nextBtn").style.visibility = cur === slides.length - 1 ? "hidden" : "visible";
+}
+document.getElementById("prevBtn").onclick = () => show(cur - 1);
+document.getElementById("nextBtn").onclick = () => show(cur + 1);
+window.addEventListener("resize", () => show(cur));
+show(0);
+
+// Arrastre con seguimiento: la pista se mueve con el dedo mientras
+// desplazas y encaja al soltar (con resistencia en los extremos).
+let dragX = null, dragDX = 0;
+viewport.addEventListener("pointerdown", (e) => {
+  dragX = e.clientX; dragDX = 0;
+  track.classList.add("noanim");
+  viewport.classList.add("dragging");
+  try { viewport.setPointerCapture(e.pointerId); } catch (_) {}
+});
+viewport.addEventListener("pointermove", (e) => {
+  if (dragX === null) return;
+  dragDX = e.clientX - dragX;
+  let dx = dragDX;
+  if ((cur === 0 && dx > 0) || (cur === slides.length - 1 && dx < 0)) dx *= 0.35;
+  track.style.transform = "translateX(" + (-cur * viewport.clientWidth + dx) + "px)";
+});
+function endDrag() {
+  if (dragX === null) return;
+  track.classList.remove("noanim");
+  viewport.classList.remove("dragging");
+  if (dragDX < -50 && cur < slides.length - 1) show(cur + 1);
+  else if (dragDX > 50 && cur > 0) show(cur - 1);
+  else show(cur);
+  dragX = null;
+}
+viewport.addEventListener("pointerup", endDrag);
+viewport.addEventListener("pointercancel", endDrag);
+
+const wrap = document.getElementById("videoWrap");
+const video = document.getElementById("video");
+wrap.onclick = () => {
+  if (video.paused) { video.play(); wrap.classList.add("playing"); }
+  else { video.pause(); wrap.classList.remove("playing"); }
+};
+video.onended = () => wrap.classList.remove("playing");
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

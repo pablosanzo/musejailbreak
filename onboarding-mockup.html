@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Muse Jailbreak — Onboarding Mockup</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+    background: #1a1a1a;
+    color: #fff;
+    padding: 24px;
+  }
+  h1 { font-size: 20px; margin-bottom: 6px; }
+  .subtitle { color: #999; font-size: 13px; margin-bottom: 24px; }
+  .screens { display: flex; gap: 20px; flex-wrap: wrap; }
+  .screen-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .screen-label { font-size: 12px; color: #888; }
+  .screen {
+    width: 480px; height: 420px;
+    background: #f5f5f7;
+    color: #1d1d1f;
+    border-radius: 12px;
+    padding: 32px;
+    display: flex; flex-direction: column;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  .dots { display: flex; gap: 8px; justify-content: center; padding-top: 8px; margin-bottom: 4px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot.on { background: #007aff; }
+  .dot.off { background: #d1d1d6; }
+  .step-body { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; padding-top: 8px; }
+  .step-title { font-size: 28px; font-weight: 700; }
+  .step-title-sm { font-size: 22px; font-weight: 700; }
+  .step-text { color: #6e6e73; font-size: 15px; line-height: 1.45; max-width: 400px; }
+  .step-text strong { color: #1d1d1f; }
+  .req-list { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; font-size: 15px; }
+  .req-list span::before { content: "◉ "; color: #007aff; }
+  .btn-row { display: flex; justify-content: space-between; width: 100%; margin-top: auto; }
+  .btn-center { display: flex; justify-content: center; width: 100%; margin-top: auto; }
+  .btn-primary {
+    background: #007aff; color: #fff; border: none; border-radius: 8px;
+    padding: 10px 24px; font-size: 15px; font-weight: 600; cursor: default;
+  }
+  .btn-plain { background: none; border: none; color: #007aff; font-size: 15px; cursor: default; }
+  .btn-disabled { background: #d1d1d6; color: #fff; }
+  .caption { font-size: 12px; color: #6e6e73; }
+  .check { font-size: 60px; color: #34c759; }
+  .granted { color: #34c759; font-size: 17px; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>Muse Jailbreak — Onboarding (English)</h1>
+<p class="subtitle">Mockup of the 4 onboarding screens as they appear in the app. Text copied verbatim from OnboardingWindow.swift.</p>
+<div class="screens">
+
+  <div class="screen-wrap">
+    <div class="screen">
+      <div class="dots"><div class="dot on"></div><div class="dot off"></div><div class="dot off"></div><div class="dot off"></div></div>
+      <div class="step-body">
+        <div class="step-title">Muse Jailbreak</div>
+        <div class="step-text">Muse will drive your Chrome like it's you: seeing the screen and making real clicks.</div>
+        <div class="step-text">It needs two things, and I only ask once:</div>
+        <div class="req-list">
+          <span>Accessibility permission (for real clicks)</span>
+          <span>A dedicated Chrome for Muse (log in once)</span>
+        </div>
+        <div class="btn-center"><button class="btn-primary">Get started</button></div>
+      </div>
+    </div>
+    <div class="screen-label">1 — Welcome</div>
+  </div>
+
+  <div class="screen-wrap">
+    <div class="screen">
+      <div class="dots"><div class="dot on"></div><div class="dot on"></div><div class="dot off"></div><div class="dot off"></div></div>
+      <div class="step-body">
+        <div class="step-title-sm">Accessibility Permission</div>
+        <div class="step-text">Muse's clicks are real system clicks, made at the OS level on your Mac. macOS requires this permission for that.</div>
+        <button class="btn-primary">Open Accessibility Settings</button>
+        <div class="caption">Enable Muse Jailbreak in the list and come back here.</div>
+        <div class="btn-row">
+          <button class="btn-plain">Back</button>
+          <button class="btn-primary btn-disabled">Continue</button>
+        </div>
+      </div>
+    </div>
+    <div class="screen-label">2 — Accessibility</div>
+  </div>
+
+  <div class="screen-wrap">
+    <div class="screen">
+      <div class="dots"><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot off"></div></div>
+      <div class="step-body">
+        <div class="step-title-sm">A Chrome just for Muse</div>
+        <div class="step-text">When you turn on the bridge, a dedicated Chrome window will open for Muse, separate from yours.</div>
+        <div class="step-text" style="font-size:14px">While Muse works, it will bring its Chrome to the front automatically. You can keep using your Mac normally; if you need the screen, minimize its window and it will recover on its own.</div>
+        <div class="step-text"><strong>Log in to your usual sites in that window. You only need to do it once: sessions are saved.</strong></div>
+        <div class="btn-row">
+          <button class="btn-plain">Back</button>
+          <button class="btn-primary">Continue</button>
+        </div>
+      </div>
+    </div>
+    <div class="screen-label">3 — Dedicated Chrome</div>
+  </div>
+
+  <div class="screen-wrap">
+    <div class="screen">
+      <div class="dots"><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div></div>
+      <div class="step-body">
+        <div class="step-title">All set</div>
+        <div class="check">✓</div>
+        <div class="step-text">Turn on the bridge from the menu bar icon and share the connection details with Muse.</div>
+        <div class="btn-center"><button class="btn-primary">Start using</button></div>
+      </div>
+    </div>
+    <div class="screen-label">4 — Done</div>
+  </div>
+
+</div>
+</body>
+</html>
