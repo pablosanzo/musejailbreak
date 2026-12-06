@@ -8,6 +8,15 @@ No accounts. No configuration. Install → turn on → share → done.
 
 ---
 
+## ⚠️ Service notice: fallback relay shutting down on 1 January 2027
+
+This project is in maintenance mode. The self-hosted fallback relay
+(`fallback.musejailbreak.com`) will be permanently shut down on
+**1 January 2027**; from that date the app relies solely on Cloudflare Quick
+Tunnel. The domain `musejailbreak.com` expires on 11 October 2027 and will
+not be renewed. Why the relay existed, how it worked, and how to run your own
+are documented in [FALLBACK.md](FALLBACK.md).
+
 ## ⚠️ Disclaimer
 
 **Muse Jailbreak is an independent open-source project. It is not affiliated with, endorsed by, sponsored by, or connected to Meta Platforms, Inc., the Muse AI assistant, Google, or Chrome in any way.**

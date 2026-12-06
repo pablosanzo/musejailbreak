@@ -3,7 +3,7 @@ import Foundation
 /// Constantes de configuración.
 enum Config {
     /// Versión del build (visible en logs, no en UI).
-    static let version = "v28-launch"
+    static let version = "v29-github"
 
     /// Web del producto. El botón de descarga de la web siempre sirve la
     /// última versión publicada (releases/latest de GitHub).
